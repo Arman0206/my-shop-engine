@@ -10,7 +10,7 @@ const getAi = () => {
 
 // GEMINI_MODELS="a,b,c" overrides the order. Each attempt is capped (GEMINI_TIMEOUT_MS) and the
 // whole chain has a deadline (GEMINI_TOTAL_MS), so an overloaded model cannot stall a request for minutes.
-const MODELS = (process.env.GEMINI_MODELS || "gemini-3.6-flash,gemini-3.5-flash,gemini-2.0-flash,gemini-2.0-flash-lite").split(",").map((m) => m.trim()).filter(Boolean);
+const MODELS = (process.env.GEMINI_MODELS || "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-2.5-flash-lite,gemini-2.5-flash").split(",").map((m) => m.trim()).filter(Boolean);
 const PER_CALL_MS = parseInt(process.env.GEMINI_TIMEOUT_MS, 10) || 10000;
 const TOTAL_MS = parseInt(process.env.GEMINI_TOTAL_MS, 10) || 20000;
 

@@ -29,3 +29,8 @@ Numbers needing your environment: L1/L2 hit ratio and p50/p95 cold vs warm (`npm
 ## A/B testing weights
 `SCORING_VARIANTS='{"control":{"similarity":40,"rating":20,"price":10,"views":30},"b":{"similarity":55,"rating":20,"price":5,"views":20}}'`
 Users are bucketed by a hash of their id. Compare `ctr` per variant from `GET /events/stats`.
+
+## Choosing Gemini models
+Model availability differs per API key. List what yours can use:
+`GET https://generativelanguage.googleapis.com/v1beta/models?key=<key>` (filter for `generateContent`).
+Set the order with `GEMINI_MODELS` (comma separated), plus `GEMINI_TIMEOUT_MS` (per attempt, default 10000) and `GEMINI_TOTAL_MS` (whole chain, default 20000). Lite models were fastest for this short JSON task: cold misses of 1.9-5 s with `gemini-3.5-flash-lite`, versus 10 s+ timeouts on the larger "thinking" flash models.
