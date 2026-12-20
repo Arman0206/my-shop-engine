@@ -1,45 +1,21 @@
 const { calculateSimilarity } = require("./similarity.service");
+const { DEFAULT_WEIGHTS } = require("../../config/weights");
 
-const calculateScore = async (selectedProduct, candidateProduct) => {
-    let score = 0;
+const PRICE_BAND = parseFloat(process.env.PRICE_BAND) || 1000;
 
-    // ===========================
-    // AI Similarity (40%)
-    // ===========================
-    const similarity = await calculateSimilarity(
-        selectedProduct,
-        candidateProduct
-    );
-
-    score += similarity * 40;
-
-    // ===========================
-    // Rating (20%)
-    // Rating out of 5
-    // ===========================
-    score += (candidateProduct.rating / 5) * 20;
-
-    // ===========================
-    // Price Compatibility (10%)
-    // ===========================
-    const priceDifference = Math.abs(
-        selectedProduct.price - candidateProduct.price
-    );
-
-    if (priceDifference <= 1000) {
-        score += 10;
-    }
-
-    // ===========================
-    // Views (30%)
-    // ===========================
-    const views = candidateProduct.views || 0;
-
-    score += Math.min((views / 1000) * 30, 30);
-
+// Pure scoring: weights are config (see config/weights.js), not constants.
+const scoreProduct = (selected, candidate, { similarity, weights = DEFAULT_WEIGHTS }) => {
+    let score = similarity * weights.similarity;
+    score += ((candidate.rating || 0) / 5) * weights.rating;
+    if (Math.abs(selected.price - candidate.price) <= PRICE_BAND) score += weights.price;
+    score += Math.min(((candidate.views || 0) / 1000) * weights.views, weights.views);
     return Number(score.toFixed(2));
 };
 
-module.exports = {
-    calculateScore,
+// Backwards compatible entry point (computes similarity itself when not supplied).
+const calculateScore = async (selected, candidate, opts = {}) => {
+    const similarity = opts.similarity ?? (await calculateSimilarity(selected, candidate));
+    return scoreProduct(selected, candidate, { ...opts, similarity });
 };
+
+module.exports = { calculateScore, scoreProduct };

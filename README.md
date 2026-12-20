@@ -1,5 +1,7 @@
 # Smart Cart Optimization Engine
 
+![CI](https://github.com/Arman0206/my-shop-engine/actions/workflows/ci.yml/badge.svg)
+
 **Keywords:** e-commerce, recommendation systems, semantic embeddings, transformer models, cosine similarity, hybrid scoring, large language models, microservices, MongoDB, retrieve-then-explain pipelines.
 
 ---
@@ -298,7 +300,11 @@ smart-cart-optimization-engine/
 
 ## 11. Limitations and Future Work
 
-- **Single-item scope.** Recommendations are computed against one selected product at a time, not the full cart context; multi-item bundling (combined embeddings across all cart items) is not yet implemented.
-- **No user personalization.** Scoring does not currently incorporate a shopper's purchase history or browsing behavior — every request for a given product returns the same ranking regardless of who is asking.
-- **In-memory cache only.** The embedding cache (`embedding.service.js`) does not persist across service restarts and does not share state across multiple instances of `recommendation-service`; a persistent vector store would be required to scale horizontally.
-- **Fixed scoring weights.** The 40/20/10/30 weighting in `scoring.service.js` is a static configuration rather than learned or A/B-tested against outcome data.
+Addressed in this release (see [docs/ROADMAP.md](docs/ROADMAP.md) for configuration and measurements):
+
+- **Cart-wide scope.** `POST /api/recommendations/bundle` embeds the whole cart (centroid of item embeddings, mean price) and recommends against it.
+- **Personalization.** Each user's top 5 is re-ranked from a shared cached top 10 using category/brand affinity from their clicks, add-to-carts and cart (`core-service /events/me/affinity`). No history means no change.
+- **Shared, persistent caching.** Results use an in-process LRU (L1) over Redis (L2), invalidated by product id; embeddings are stored in the product's `embedding` field and the embedding cache can be sharded across instances with consistent hashing.
+- **Weights are configuration, not constants.** `SCORING_VARIANTS` defines arms, users are bucketed deterministically, impressions/clicks/add-to-carts are logged with the arm, and `npm run eval:tune` searches weights against a labelled set.
+
+Still open: there is no order/purchase data (affinity uses clicks and cart rows), the labelled eval set shipped in the repo is a small synthetic illustration and must be replaced with real labelled pairs, weights are only *tuned* offline until enough A/B traffic accumulates, and there is no learned ranker.

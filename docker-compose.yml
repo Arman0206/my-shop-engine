@@ -1,0 +1,57 @@
+# docker compose up --build                       (mongo, redis, core, one recommendation instance)
+# docker compose --profile cluster up --build     (adds a 2nd recommendation instance; embedding cache sharded by consistent hashing)
+x-rec-env: &rec-env
+  MONGO_URI: mongodb://mongo:27017/smartcart
+  CORE_SERVICE_URL: http://core-service:5001
+  REDIS_URL: redis://redis:6379
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ chars) in .env}
+  INTERNAL_API_KEY: ${INTERNAL_API_KEY:?set INTERNAL_API_KEY (16+ chars) in .env}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+  PORT: "5002"
+
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+    healthcheck: { test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"], interval: 10s, timeout: 5s, retries: 5 }
+
+  redis:
+    image: redis:7-alpine
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 10s, timeout: 3s, retries: 5 }
+
+  core-service:
+    build: ./core-service
+    ports: ["5001:5001"]
+    environment:
+      MONGO_URI: mongodb://mongo:27017/smartcart
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ chars) in .env}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?set INTERNAL_API_KEY (16+ chars) in .env}
+      RECOMMENDATION_SERVICE_URL: http://recommendation-service:5002
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      PORT: "5001"
+    depends_on: { mongo: { condition: service_healthy } }
+
+  recommendation-service:
+    build: ./recommendation-service
+    ports: ["5002:5002"]
+    environment:
+      <<: *rec-env
+      SELF_URL: http://recommendation-service:5002
+      CACHE_NODES: ${CACHE_NODES:-}
+    volumes: [model-cache:/app/node_modules/@xenova/transformers/.cache]
+    depends_on: { mongo: { condition: service_healthy }, redis: { condition: service_healthy }, core-service: { condition: service_started } }
+
+  recommendation-service-2:
+    profiles: [cluster]
+    build: ./recommendation-service
+    ports: ["5003:5003"]
+    environment:
+      <<: *rec-env
+      PORT: "5003"
+      SELF_URL: http://recommendation-service-2:5003
+      CACHE_NODES: http://recommendation-service:5002,http://recommendation-service-2:5003
+    volumes: [model-cache:/app/node_modules/@xenova/transformers/.cache]
+    depends_on: [recommendation-service]
+
+volumes: { mongo-data: {}, model-cache: {} }

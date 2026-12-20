@@ -1,9 +1,24 @@
 const axios = require("axios");
 const HttpError = require("../utils/httpError");
+const { CircuitBreaker } = require("../utils/circuitBreaker");
+const { breakerState, breakerRejected } = require("../metrics");
+
+// Fails fast after repeated outages instead of making every request wait ~3 timeouts.
+// Only "dependency is down" counts (no response / 5xx); 404/400 mean core answered.
+const breaker = new CircuitBreaker({
+    name: "core-service",
+    failureThreshold: parseInt(process.env.CORE_BREAKER_THRESHOLD, 10) || 5,
+    resetMs: parseInt(process.env.CORE_BREAKER_RESET_MS, 10) || 10000,
+    isFailure: (e) => !e.response || e.response.status >= 500,
+    onState: (s) => breakerState.set({ name: "core-service" }, { closed: 0, "half-open": 1, open: 2 }[s]),
+    onReject: () => breakerRejected.inc({ name: "core-service" }),
+});
+const BREAKER_ENABLED = process.env.CORE_BREAKER_ENABLED !== "false";
+const call = (fn) => (BREAKER_ENABLED ? breaker.exec(fn) : fn());
 
 const coreService = axios.create({
     baseURL: process.env.CORE_SERVICE_URL,
-    timeout: 5000,
+    timeout: parseInt(process.env.CORE_TIMEOUT_MS, 10) || 5000,
 });
 
 // ---- Retry with exponential backoff + jitter (GET only: idempotent, safe to repeat)
@@ -15,15 +30,16 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // Retry only failures that can plausibly succeed next time: no response at all
 // (timeout, connection reset/refused), 429, or 5xx. Never retry 4xx like 404/400.
 const isRetryable = (error) => {
+    if (error.circuitOpen) return false;
     if (!error.response) return true;
     const { status } = error.response;
     return status === 429 || status >= 500;
 };
 
-const getWithRetry = async (url) => {
+const getWithRetry = async (url, config) => {
     for (let attempt = 1; ; attempt++) {
         try {
-            return await coreService.get(url);
+            return await call(() => coreService.get(url, config));
         } catch (error) {
             if (attempt >= MAX_ATTEMPTS || !isRetryable(error)) throw error;
             // 200ms, 400ms, 800ms ... plus up to 100ms jitter to avoid retry stampedes
@@ -39,6 +55,7 @@ const getWithRetry = async (url) => {
 //   core says 400            -> 400 (bad id etc.)
 //   timeout / refused / 5xx  -> 502 (our dependency is down; not our bug, not the caller's)
 const toHttpError = (error, notFoundMessage) => {
+    if (error.circuitOpen) return new HttpError(503, "core-service is unavailable (circuit open)");
     if (error.response) {
         if (error.response.status === 404) return new HttpError(404, notFoundMessage);
         if (error.response.status === 400) return new HttpError(400, "Invalid request");
@@ -85,7 +102,20 @@ const getCandidates = async (productId) => {
     }
 };
 
+// Per-user interaction history for personalization. Forwards the caller's own JWT so core
+// enforces auth. Any failure just means "no personalization" -- never an error.
+const getUserAffinity = async (token) => {
+    try {
+        const response = await getWithRetry("/events/me/affinity", { headers: { Authorization: `Bearer ${token}` }, timeout: 1500 });
+        return response.data;
+    } catch {
+        return null;
+    }
+};
+
 module.exports = {
+    _breaker: breaker,
+    getUserAffinity,
     getAllProducts,
     getCandidates,
     getProductById,

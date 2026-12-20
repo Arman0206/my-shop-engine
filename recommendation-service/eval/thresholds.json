@@ -1,0 +1,4 @@
+{
+ "minHybridNdcg": 0.25,
+ "minLiftOverPopularity": 0.1
+}

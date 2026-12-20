@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { FaStar, FaRobot, FaShoppingCart } from "react-icons/fa";
 import CartService from "../services/CartService";
 import RecommendationService from "../services/RecommendationService";
+import EventService from "../services/EventService";
 
 function RecommendationImage({ image, name }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -49,6 +50,7 @@ function RecommendationsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [addedIds, setAddedIds] = useState([]);
+  const [meta, setMeta] = useState({ variant: "control", source: "" });
 
   useEffect(() => {
     const load = async () => {
@@ -60,11 +62,18 @@ function RecommendationsPage() {
           return;
         }
 
-        const firstProductId = cartItems[0].productId?._id;
-        const data = await RecommendationService.getRecommendations(firstProductId);
+        // Whole cart -> bundle recommendations; a single item keeps the classic endpoint.
+        const ids = cartItems.map((c) => c.productId?._id).filter(Boolean);
+        const data = ids.length > 1
+          ? await RecommendationService.getBundle(ids)
+          : await RecommendationService.getRecommendations(ids[0]);
 
+        const recs = data.recommendations || [];
         setSelectedProduct(data.selectedProduct);
-        setRecommendations(data.recommendations || []);
+        setRecommendations(recs);
+        const source = ids.join(",");
+        setMeta({ variant: data.variant || "control", source });
+        EventService.log(recs.map((r, position) => ({ type: "impression", productId: r._id, sourceProductId: source, position, variant: data.variant })));
       } catch (err) {
         setError(err.message);
       } finally {
@@ -78,6 +87,7 @@ function RecommendationsPage() {
   const addToCart = async (product) => {
     try {
       await CartService.addToCart(product._id, 1);
+      EventService.log({ type: "add_to_cart", productId: product._id, sourceProductId: meta.source, position: recommendations.findIndex((r) => r._id === product._id), variant: meta.variant });
       setAddedIds((prev) => [...prev, product._id]);
     } catch (err) {
       console.error("Failed to add to cart:", err);
@@ -97,7 +107,7 @@ function RecommendationsPage() {
         <h1 style={{ margin: 0 }}>AI Recommendations</h1>
         <p style={{ marginTop: "10px" }}>
           {selectedProduct
-            ? `Because you added ${selectedProduct.productName} to your cart`
+            ? `Because of ${selectedProduct.productName} in your cart`
             : "Personalized products selected by the Smart Cart Optimization Engine."}
         </p>
       </div>
@@ -106,9 +116,10 @@ function RecommendationsPage() {
         <h2 style={{ textAlign: "center" }}>Add something to your cart to get AI recommendations.</h2>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: "20px" }}>
-          {recommendations.map((item) => (
+          {recommendations.map((item, position) => (
             <div
               key={item._id}
+              onClick={() => EventService.log({ type: "click", productId: item._id, sourceProductId: meta.source, position, variant: meta.variant })}
               style={{
                 background: "white",
                 borderRadius: "18px",

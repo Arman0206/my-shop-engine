@@ -1,9 +1,3 @@
-const rankProducts = (products) => {
-    return products
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 5);
-};
+const rankProducts = (products, n = 5) => [...products].sort((a, b) => b.score - a.score).slice(0, n);
 
-module.exports = {
-    rankProducts,
-};
+module.exports = { rankProducts };

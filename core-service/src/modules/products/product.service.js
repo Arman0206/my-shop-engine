@@ -1,14 +1,29 @@
 const Product = require('./product.model');
+const { notifyProductChanged } = require('../../utils/notifyRecommendations');
 
-const createProduct = (data) => Product.create(data);
+const createProduct = async (data) => {
+  const product = await Product.create(data);
+  notifyProductChanged(product._id);
+  return product;
+};
 
 const getAllProducts = () => Product.find();
 
 const getProductById = (id) => Product.findById(id);
 
-const updateProduct = (id, data) => Product.findByIdAndUpdate(id, data, { new: true });
+const updateProduct = async (id, data) => {
+  const product = await Product.findByIdAndUpdate(id, data, { new: true });
+  // Embedding-only writes (the backfill job) must not flush caches.
+  const keys = Object.keys(data || {});
+  if (product && !(keys.length && keys.every((k) => k === 'embedding'))) notifyProductChanged(id);
+  return product;
+};
 
-const deleteProduct = (id) => Product.findByIdAndDelete(id);
+const deleteProduct = async (id) => {
+  const product = await Product.findByIdAndDelete(id);
+  if (product) notifyProductChanged(id);
+  return product;
+};
 
 // Atomic increment: safe under concurrent requests (no read-modify-write race).
 // Returns the updated product, or null if it does not exist.
