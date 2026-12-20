@@ -36,5 +36,10 @@
   "devDependencies": {
     "autocannon": "^9.0.0",
     "nodemon": "^3.1.14"
+  },
+  "allowScripts": {
+    "onnxruntime-node@1.14.0": true,
+    "onnxruntime-node@1.27.0": true,
+    "sharp@0.32.6": true
   }
 }
