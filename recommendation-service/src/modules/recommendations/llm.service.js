@@ -8,7 +8,17 @@ const getAi = () => {
     return ai;
 };
 
-const MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite"];
+// GEMINI_MODELS="a,b,c" overrides the order. Each attempt is capped (GEMINI_TIMEOUT_MS) and the
+// whole chain has a deadline (GEMINI_TOTAL_MS), so an overloaded model cannot stall a request for minutes.
+const MODELS = (process.env.GEMINI_MODELS || "gemini-3.6-flash,gemini-3.5-flash,gemini-2.0-flash,gemini-2.0-flash-lite").split(",").map((m) => m.trim()).filter(Boolean);
+const PER_CALL_MS = parseInt(process.env.GEMINI_TIMEOUT_MS, 10) || 10000;
+const TOTAL_MS = parseInt(process.env.GEMINI_TOTAL_MS, 10) || 20000;
+
+const withTimeout = (promise, ms) => {
+    let timer;
+    const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`timed out after ${ms}ms`)), ms); });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+};
 
 // When Gemini is down or out of quota, stop paying for 4 failed model attempts per request:
 // open the circuit and serve the generic fallback reason immediately.
@@ -21,9 +31,12 @@ const breaker = new CircuitBreaker({
 });
 
 const tryModels = async (prompt) => {
+    const deadline = Date.now() + TOTAL_MS;
     for (const model of MODELS) {
+        const left = deadline - Date.now();
+        if (left <= 0) break;
         try {
-            const response = await getAi().models.generateContent({ model, contents: prompt });
+            const response = await withTimeout(getAi().models.generateContent({ model, contents: prompt }), Math.min(PER_CALL_MS, left));
             const text = response.text.trim().replace(/```json/gi, "").replace(/```/g, "").trim();
             return JSON.parse(text);
         } catch (error) {
