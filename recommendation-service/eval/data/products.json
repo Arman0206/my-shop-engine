@@ -1,0 +1,342 @@
+[
+ {
+  "_id": "p01",
+  "productName": "Dell XPS 15 Laptop",
+  "category": "Computers",
+  "brand": "Dell",
+  "price": 85000,
+  "views": 300,
+  "rating": 4.2,
+  "description": "Thin 15 inch laptop computer for work and study"
+ },
+ {
+  "_id": "p02",
+  "productName": "ASUS ROG Gaming Laptop",
+  "category": "Computers",
+  "brand": "ASUS",
+  "price": 120000,
+  "views": 200,
+  "rating": 4.2,
+  "description": "Gaming laptop with high refresh display"
+ },
+ {
+  "_id": "p03",
+  "productName": "Samsung 27 inch Monitor",
+  "category": "Computers",
+  "brand": "Samsung",
+  "price": 18000,
+  "views": 40,
+  "rating": 4.2,
+  "description": "27 inch monitor for laptop and desktop computer"
+ },
+ {
+  "_id": "p04",
+  "productName": "Logitech Wireless Mouse",
+  "category": "Accessories",
+  "brand": "Logitech",
+  "price": 1500,
+  "views": 8,
+  "rating": 4.2,
+  "description": "Wireless mouse for laptop and desktop computer"
+ },
+ {
+  "_id": "p05",
+  "productName": "Keychron Mechanical Keyboard",
+  "category": "Accessories",
+  "brand": "Keychron",
+  "price": 7000,
+  "views": 12,
+  "rating": 4.2,
+  "description": "Mechanical keyboard for laptop and desktop"
+ },
+ {
+  "_id": "p06",
+  "productName": "Wildcraft Laptop Backpack",
+  "category": "Accessories",
+  "brand": "Wildcraft",
+  "price": 2500,
+  "views": 6,
+  "rating": 4.2,
+  "description": "Padded backpack that fits a 15 inch laptop"
+ },
+ {
+  "_id": "p07",
+  "productName": "Cooler Master Cooling Pad",
+  "category": "Accessories",
+  "brand": "Cooler Master",
+  "price": 2200,
+  "views": 4,
+  "rating": 4.2,
+  "description": "Laptop cooling pad keeps a gaming laptop cool"
+ },
+ {
+  "_id": "p08",
+  "productName": "Razer Gaming Mouse",
+  "category": "Accessories",
+  "brand": "Razer",
+  "price": 3500,
+  "views": 10,
+  "rating": 4.2,
+  "description": "Gaming mouse with RGB lighting for gaming laptop and PC"
+ },
+ {
+  "_id": "p09",
+  "productName": "HyperX Gaming Headset",
+  "category": "Accessories",
+  "brand": "HyperX",
+  "price": 6000,
+  "views": 9,
+  "rating": 4.2,
+  "description": "Gaming headset with microphone for PC and laptop"
+ },
+ {
+  "_id": "p10",
+  "productName": "SteelSeries Mousepad",
+  "category": "Accessories",
+  "brand": "SteelSeries",
+  "price": 1200,
+  "views": 3,
+  "rating": 4.2,
+  "description": "Large mousepad for a gaming mouse"
+ },
+ {
+  "_id": "p11",
+  "productName": "USB-C Hub 7-in-1",
+  "category": "Accessories",
+  "brand": "Anker",
+  "price": 3000,
+  "views": 7,
+  "rating": 4.2,
+  "description": "USB-C hub adds ports to a laptop"
+ },
+ {
+  "_id": "p12",
+  "productName": "Sony Alpha Mirrorless Camera",
+  "category": "Cameras",
+  "brand": "Sony",
+  "price": 65000,
+  "views": 150,
+  "rating": 4.2,
+  "description": "Mirrorless camera for photography and video"
+ },
+ {
+  "_id": "p13",
+  "productName": "SanDisk 128GB SD Card",
+  "category": "Cameras",
+  "brand": "SanDisk",
+  "price": 1500,
+  "views": 5,
+  "rating": 4.2,
+  "description": "Memory card for camera photography and video"
+ },
+ {
+  "_id": "p14",
+  "productName": "Manfrotto Camera Tripod",
+  "category": "Cameras",
+  "brand": "Manfrotto",
+  "price": 4500,
+  "views": 4,
+  "rating": 4.2,
+  "description": "Sturdy tripod for camera photography"
+ },
+ {
+  "_id": "p15",
+  "productName": "Lowepro Camera Bag",
+  "category": "Cameras",
+  "brand": "Lowepro",
+  "price": 3500,
+  "views": 3,
+  "rating": 4.2,
+  "description": "Padded bag to carry a camera and lenses"
+ },
+ {
+  "_id": "p16",
+  "productName": "50mm Prime Lens",
+  "category": "Cameras",
+  "brand": "Sony",
+  "price": 12000,
+  "views": 6,
+  "rating": 4.2,
+  "description": "Prime lens for mirrorless camera portraits"
+ },
+ {
+  "_id": "p17",
+  "productName": "Galaxy Smartphone",
+  "category": "Phones",
+  "brand": "Samsung",
+  "price": 55000,
+  "views": 900,
+  "rating": 4.2,
+  "description": "Android smartphone with a great camera"
+ },
+ {
+  "_id": "p18",
+  "productName": "Smartphone Case",
+  "category": "Phones",
+  "brand": "Spigen",
+  "price": 800,
+  "views": 12,
+  "rating": 4.2,
+  "description": "Protective case for smartphone"
+ },
+ {
+  "_id": "p19",
+  "productName": "Tempered Glass Screen Guard",
+  "category": "Phones",
+  "brand": "Spigen",
+  "price": 400,
+  "views": 9,
+  "rating": 4.2,
+  "description": "Screen protector for smartphone"
+ },
+ {
+  "_id": "p20",
+  "productName": "25W Fast Charger",
+  "category": "Phones",
+  "brand": "Samsung",
+  "price": 1500,
+  "views": 15,
+  "rating": 4.2,
+  "description": "Fast charger for smartphone"
+ },
+ {
+  "_id": "p21",
+  "productName": "Wireless Earbuds",
+  "category": "Audio",
+  "brand": "JBL",
+  "price": 4000,
+  "views": 25,
+  "rating": 4.2,
+  "description": "Wireless earbuds for smartphone calls and music"
+ },
+ {
+  "_id": "p22",
+  "productName": "Espresso Machine",
+  "category": "Kitchen",
+  "brand": "DeLonghi",
+  "price": 25000,
+  "views": 120,
+  "rating": 4.2,
+  "description": "Espresso coffee machine for home"
+ },
+ {
+  "_id": "p23",
+  "productName": "Burr Coffee Grinder",
+  "category": "Kitchen",
+  "brand": "Baratza",
+  "price": 6000,
+  "views": 5,
+  "rating": 4.2,
+  "description": "Coffee grinder for fresh beans and espresso"
+ },
+ {
+  "_id": "p24",
+  "productName": "Milk Frother",
+  "category": "Kitchen",
+  "brand": "Nespresso",
+  "price": 1800,
+  "views": 4,
+  "rating": 4.2,
+  "description": "Milk frother for coffee and cappuccino"
+ },
+ {
+  "_id": "p25",
+  "productName": "Ceramic Coffee Mugs Set",
+  "category": "Kitchen",
+  "brand": "Ikea",
+  "price": 900,
+  "views": 6,
+  "rating": 4.2,
+  "description": "Coffee mugs set of four"
+ },
+ {
+  "_id": "p26",
+  "productName": "Arabica Coffee Beans 1kg",
+  "category": "Grocery",
+  "brand": "Tata",
+  "price": 1200,
+  "views": 8,
+  "rating": 4.2,
+  "description": "Roasted coffee beans for espresso"
+ },
+ {
+  "_id": "p27",
+  "productName": "Electric Kettle",
+  "category": "Kitchen",
+  "brand": "Prestige",
+  "price": 1800,
+  "views": 9000,
+  "rating": 4.2,
+  "description": "Electric kettle for boiling water and tea"
+ },
+ {
+  "_id": "p28",
+  "productName": "Bread Toaster",
+  "category": "Kitchen",
+  "brand": "Philips",
+  "price": 2000,
+  "views": 8500,
+  "rating": 4.2,
+  "description": "Bread toaster with browning control"
+ },
+ {
+  "_id": "p29",
+  "productName": "Yoga Mat",
+  "category": "Fitness",
+  "brand": "Decathlon",
+  "price": 1200,
+  "views": 7000,
+  "rating": 4.2,
+  "description": "Non slip yoga mat"
+ },
+ {
+  "_id": "p30",
+  "productName": "Steel Water Bottle",
+  "category": "Home",
+  "brand": "Milton",
+  "price": 600,
+  "views": 9500,
+  "rating": 4.2,
+  "description": "Insulated steel water bottle"
+ },
+ {
+  "_id": "p31",
+  "productName": "Desk Lamp",
+  "category": "Home",
+  "brand": "Wipro",
+  "price": 1100,
+  "views": 8000,
+  "rating": 4.2,
+  "description": "LED desk lamp with adjustable arm"
+ },
+ {
+  "_id": "p32",
+  "productName": "Cotton T-Shirt",
+  "category": "Apparel",
+  "brand": "Uniqlo",
+  "price": 500,
+  "views": 9900,
+  "rating": 4.2,
+  "description": "Plain cotton t-shirt"
+ },
+ {
+  "_id": "p33",
+  "productName": "Notebook Pack",
+  "category": "Stationery",
+  "brand": "Classmate",
+  "price": 300,
+  "views": 9800,
+  "rating": 4.2,
+  "description": "Pack of ruled notebooks"
+ },
+ {
+  "_id": "p34",
+  "productName": "Bluetooth Speaker",
+  "category": "Audio",
+  "brand": "Boat",
+  "price": 2500,
+  "views": 7500,
+  "rating": 4.2,
+  "description": "Portable bluetooth speaker for music"
+ }
+]

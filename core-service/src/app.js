@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const productRoutes = require('./modules/products/product.routes');
 const cartRoutes = require('./modules/cart/cart.routes');
+const eventRoutes = require('./modules/events/event.routes');
 const authRoutes = require('./modules/auth/auth.routes');
 const errorHandler = require('./middlewares/errorHandler');
 
@@ -25,6 +26,7 @@ app.get('/health', (req, res) => {
 app.use('/auth', authRoutes);
 app.use('/products', productRoutes);
 app.use('/cart', cartRoutes);
+app.use('/events', eventRoutes);
 
 app.use(errorHandler);
 

@@ -1,24 +1,17 @@
 const express = require("express");
-const rateLimit = require("express-rate-limit");
-
 const router = express.Router();
 
-const {
-    recommendProducts,
-} = require("./recommendation.controller");
+const { recommendProducts, recommendBundle } = require("./recommendation.controller");
 const { requireAuth } = require("../../middlewares/auth");
+const { createRateLimiter } = require("../../middlewares/tokenBucket");
 
-// Each uncached request costs CPU and (maybe) a paid LLM call, so cap it per user.
-// Runs after requireAuth, so the key is the user id rather than a shared IP.
-const recommendationLimiter = rateLimit({
-    windowMs: 60 * 1000,
-    limit: parseInt(process.env.RECOMMENDATION_RATE_LIMIT, 10) || 30,
-    keyGenerator: (req) => req.user.id,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { message: "Too many requests, please slow down" },
-});
+// Token bucket per user (Redis when REDIS_URL is set, in-process fallback otherwise):
+// `limit` requests of burst, refilled at limit/60 per second.
+const limit = parseInt(process.env.RECOMMENDATION_RATE_LIMIT, 10) || 30;
+const recommendationLimiter = createRateLimiter({ capacity: limit, refillPerSec: limit / 60, keyFn: (req) => req.user.id });
 
 router.get("/:productId", requireAuth, recommendationLimiter, recommendProducts);
+router.post("/bundle", requireAuth, recommendationLimiter, recommendBundle);
 
 module.exports = router;
+module.exports.limiter = recommendationLimiter;

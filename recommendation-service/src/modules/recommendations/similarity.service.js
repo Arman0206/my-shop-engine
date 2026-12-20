@@ -38,4 +38,6 @@ const calculateSimilarity = async (product1, product2) => {
 
 module.exports = {
     calculateSimilarity,
+    buildProductText,
+    cosineSimilarity,
 };
